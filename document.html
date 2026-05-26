@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markdown Export</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.3.0/github-markdown-dark.min.css">
+  <script>
+      window.MathJax = {
+          loader: { load: ['[tex]/ams', '[tex]/boldsymbol'] },
+          tex: {
+              inlineMath: [['$', '$'], ['\\(', '\\)']],
+              displayMath: [['$$', '$$'], ['\\[', '\\]']],
+              processEscapes: true,
+              packages: { '[+]': ['ams', 'boldsymbol'] }
+          }
+      };
+  </script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js"></script>
+  <style>
+      body {
+          background-color: #0d1117;
+          color: #c9d1d9;
+      }
+      .markdown-body {
+          box-sizing: border-box;
+          min-width: 200px;
+          max-width: 980px;
+          margin: 0 auto;
+          padding: 45px;
+          background-color: #0d1117;
+          color: #c9d1d9;
+      }
+
+      /* Syntax Highlighting */
+      .hljs-doctag, .hljs-keyword, .hljs-template-tag, .hljs-template-variable, .hljs-type, .hljs-variable.language_ { color: #ff7b72; }
+      .hljs-title, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-title.function_ { color: #d2a8ff; }
+      .hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number, .hljs-operator, .hljs-variable, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id { color: #79c0ff; }
+      .hljs-regexp, .hljs-string, .hljs-meta .hljs-string { color: #a5d6ff; }
+      .hljs-built_in, .hljs-symbol { color: #ffa657; }
+      .hljs-comment, .hljs-code, .hljs-formula { color: #8b949e; }
+      .hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo { color: #7ee787; }
+      .hljs-subst { color: #c9d1d9; }
+      .hljs-section { color: #1f6feb; font-weight: bold; }
+      .hljs-bullet { color: #79c0ff; }
+      .hljs-emphasis { font-style: italic; }
+      .hljs-strong { font-weight: bold; }
+      .hljs-addition { color: #aff5b4; background-color: #033a16; }
+      .hljs-deletion { color: #ffdcd7; background-color: #67060c; }
+
+      .markdown-alert {
+          padding: 0.5rem 1rem;
+          margin-bottom: 16px;
+          border-left: 0.25em solid;
+          border-radius: 0.375rem;
+      }
+      .markdown-alert > :last-child {
+          margin-bottom: 0;
+      }
+      .markdown-alert-title {
+          margin: 0 0 8px;
+          font-weight: 600;
+          line-height: 1.25;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+      }
+      .markdown-alert-icon {
+          display: inline-flex;
+          width: 16px;
+          height: 16px;
+      }
+      .markdown-alert-icon svg {
+          width: 16px;
+          height: 16px;
+          fill: currentColor;
+      }
+      .markdown-alert-note { color: #4493f8; border-left-color: #4493f8; background-color: rgba(31, 111, 235, 0.15); }
+      .markdown-alert-tip { color: #3fb950; border-left-color: #3fb950; background-color: rgba(35, 134, 54, 0.15); }
+      .markdown-alert-important { color: #ab7df8; border-left-color: #ab7df8; background-color: rgba(137, 87, 229, 0.15); }
+      .markdown-alert-warning { color: #d29922; border-left-color: #d29922; background-color: rgba(210, 153, 34, 0.18); }
+      .markdown-alert-caution { color: #f85149; border-left-color: #f85149; background-color: rgba(248, 81, 73, 0.18); }
+      .markdown-alert > *:not(.markdown-alert-title) { color: #c9d1d9; }
+
+      .frontmatter-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-bottom: 24px;
+          font-size: 14px;
+      }
+      .frontmatter-table th,
+      .frontmatter-table td {
+          border: 1px solid #30363d;
+          padding: 8px 12px;
+          text-align: left;
+      }
+      .frontmatter-table th {
+          font-weight: 600;
+          background-color: #161b22;
+          width: 150px;
+      }
+
+      /* Footnote styles */
+      .footnotes {
+          margin-top: 1.5rem;
+          font-size: 0.9em;
+          border-top: 1px solid #30363d;
+          padding-top: 8px;
+      }
+      .footnotes ol {
+          padding-left: 1.5em;
+      }
+      .footnotes ol > li::marker {
+          content: "[" counter(list-item) "] ";
+          font-weight: 600;
+      }
+      .footnotes li > p {
+          margin: 0.2em 0;
+      }
+      .footnote-ref a,
+      .footnote-backref {
+          text-decoration: none;
+      }
+      .footnote-backref {
+          margin-left: 0.4em;
+      }
+      a.reference-link {
+          font-size: 0.75em;
+          letter-spacing: -0.02em;
+          line-height: 1;
+          vertical-align: super;
+          position: relative;
+          top: 0.08em;
+      }
+
+      /* Mermaid and Math styles */
+      .mermaid-container {
+          position: relative;
+          margin-bottom: 16px;
+      }
+      .math-block {
+          margin: 1em 0;
+          overflow-x: auto;
+          text-align: center;
+      }
+
+      @media (max-width: 767px) {
+          .markdown-body {
+              padding: 15px;
+          }
+      }
+  </style>
+</head>
+<body>
+  <article class="markdown-body">
+      <h1>📘 Ghid Grafuri — Laboratorul 7 + Laboratorul 8</h1>
+<blockquote>
+<p>Notele tale personale pentru test. Pentru fiecare problemă: <strong>varianta cu STL</strong> (cu <code>vector</code>, <code>queue</code>, <code>sort</code>) și <strong>varianta fără STL</strong> (matrici globale, cozi simulate manual, sortări manuale).</p>
+</blockquote>
+<hr>
+<h1>📗 LABORATORUL 7 — Parcurgere și componente conexe</h1>
+<p>Vom lua fiecare problemă în parte — începând cu cea primită la test (indexată de la <code>0</code> la <code>n-1</code>), apoi absolut toate problemele din Laboratorul 7 (și cele predate la teorie, și cele propuse la final).</p>
+<hr>
+<h2>0. Problema ta de la test (Numărul de Componente Conexe) - mai trb sa o verific</h2>
+<p>Se dă un graf cu <code>n</code> țări și <code>m</code> granițe (citite ca perechi). Aflăm componentele conexe tratând graful ca neorientat, ignorând duplicatele. Bucla merge de la <code>0</code> la <code>n-1</code>.</p>
+<blockquote>
+<p>💡 <strong>Idee:</strong> DFS din fiecare nod nevizitat. De fiecare dată când găsești un nod nevizitat și pornești DFS din el, asta înseamnă o componentă conexă nouă.</p>
+</blockquote>
+<h3>Varianta CU STL (Liste de adiacență)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+vector&lt;<span class="hljs-type">int</span>&gt; adj[<span class="hljs-number">1005</span>];
+<span class="hljs-type">bool</span> vis[<span class="hljs-number">1005</span>];
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> v : adj[u]) 
+        <span class="hljs-keyword">if</span> (!vis[v]) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        adj[u].<span class="hljs-built_in">push_back</span>(v); 
+        adj[v].<span class="hljs-built_in">push_back</span>(u); 
+    }
+    
+    <span class="hljs-type">int</span> componente = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span> (<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-keyword">if</span> (!vis[i]) {
+            componente++; 
+            <span class="hljs-built_in">dfs</span>(i);          
+        }
+    }
+    cout &lt;&lt; componente &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Matrice de adiacență — super ușor de memorat)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">1005</span>][<span class="hljs-number">1005</span>], vis[<span class="hljs-number">1005</span>], n;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        a[u][v] = <span class="hljs-number">1</span>; a[v][u] = <span class="hljs-number">1</span>;
+    }
+    
+    <span class="hljs-type">int</span> componente = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-keyword">if</span>(vis[i] == <span class="hljs-number">0</span>) {
+            componente++;
+            <span class="hljs-built_in">dfs</span>(i);
+        }
+    }
+    cout &lt;&lt; componente &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>1. Parcurgerea grafurilor (DFS și BFS)</h2>
+<p>Afișarea nodurilor atinse dintr-un nod de start.</p>
+<blockquote>
+<p>💡 <strong>Diferența</strong>: DFS folosește stivă/recursivitate (intri adânc), BFS folosește coadă (mergi pe nivele). Pentru drumuri minime cu muchii de cost 1, BFS e perfect.</p>
+</blockquote>
+<h3>Varianta CU STL (<code>queue</code> și <code>vector</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+vector&lt;<span class="hljs-type">int</span>&gt; adj[<span class="hljs-number">505</span>];
+<span class="hljs-type">bool</span> vis[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-literal">true</span>; cout &lt;&lt; u &lt;&lt; <span class="hljs-string">" "</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v : adj[u]) <span class="hljs-keyword">if</span>(!vis[v]) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">bfs</span><span class="hljs-params">(<span class="hljs-type">int</span> start)</span> </span>{
+    queue&lt;<span class="hljs-type">int</span>&gt; q; q.<span class="hljs-built_in">push</span>(start); vis[start] = <span class="hljs-literal">true</span>;
+    <span class="hljs-keyword">while</span>(!q.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-type">int</span> u = q.<span class="hljs-built_in">front</span>(); q.<span class="hljs-built_in">pop</span>(); cout &lt;&lt; u &lt;&lt; <span class="hljs-string">" "</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v : adj[u]) 
+            <span class="hljs-keyword">if</span>(!vis[v]) { vis[v] = <span class="hljs-literal">true</span>; q.<span class="hljs-built_in">push</span>(v); }
+    }
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        adj[u].<span class="hljs-built_in">push_back</span>(v); adj[v].<span class="hljs-built_in">push_back</span>(u);
+    }
+    <span class="hljs-type">int</span> start; cin &gt;&gt; start;
+    <span class="hljs-built_in">dfs</span>(start); 
+    <span class="hljs-comment">// bfs(start);</span>
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Coadă simulată prin vector <code>q</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], n;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; cout &lt;&lt; u &lt;&lt; <span class="hljs-string">" "</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) 
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">bfs</span><span class="hljs-params">(<span class="hljs-type">int</span> start)</span> </span>{
+    <span class="hljs-type">int</span> q[<span class="hljs-number">505</span>], st = <span class="hljs-number">0</span>, dr = <span class="hljs-number">0</span>;
+    q[dr++] = start; vis[start] = <span class="hljs-number">1</span>;
+    
+    <span class="hljs-keyword">while</span>(st &lt; dr) {
+        <span class="hljs-type">int</span> u = q[st++]; cout &lt;&lt; u &lt;&lt; <span class="hljs-string">" "</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) {
+            <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) {
+                vis[v] = <span class="hljs-number">1</span>; q[dr++] = v;
+            }
+        }
+    }
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        a[u][v] = <span class="hljs-number">1</span>; a[v][u] = <span class="hljs-number">1</span>;
+    }
+    <span class="hljs-type">int</span> start; cin &gt;&gt; start;
+    <span class="hljs-built_in">dfs</span>(start);
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>2. Vrăjitorul nepopular (7.3)</h2>
+<p>O problemă de manipulare a matricii de adiacență. Căutăm câți oameni îl preferă pe cel cu indexul 0 (prima coloană).</p>
+<h3>Varianta CU STL (<code>vector</code> și <code>string</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">getPop</span><span class="hljs-params">(vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt;&amp; a, <span class="hljs-type">int</span> n)</span> </span>{
+    <span class="hljs-type">int</span> p = <span class="hljs-number">0</span>; 
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) p += a[i][<span class="hljs-number">0</span>]; 
+    <span class="hljs-keyword">return</span> p;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+        vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; <span class="hljs-built_in">a</span>(n, <span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(n, <span class="hljs-number">0</span>));
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;m; i++) { <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v; a[u][v] = <span class="hljs-number">1</span>; }
+        
+        <span class="hljs-type">int</span> p_init = <span class="hljs-built_in">getPop</span>(a, n);
+        <span class="hljs-type">int</span> v; cin &gt;&gt; v;
+        <span class="hljs-keyword">while</span>(v--) {
+            string vraja; <span class="hljs-type">int</span> x; cin &gt;&gt; vraja &gt;&gt; x;
+            <span class="hljs-keyword">if</span>(vraja == <span class="hljs-string">"Inverseaza"</span>) { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++)  a[x][i] = <span class="hljs-number">1</span> - a[x][i]; a[x][x] = <span class="hljs-number">0</span>; }
+            <span class="hljs-keyword">if</span>(vraja == <span class="hljs-string">"Popular"</span>)    { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) a[i][x] = <span class="hljs-number">1</span>; a[x][x] = <span class="hljs-number">0</span>; }
+            <span class="hljs-keyword">if</span>(vraja == <span class="hljs-string">"Nepopular"</span>)  { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) a[i][x] = <span class="hljs-number">0</span>; }
+        }
+        cout &lt;&lt; <span class="hljs-built_in">getPop</span>(a, n) - p_init &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Array global și <code>char[]</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;cstring&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], n;
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">getPop</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> p = <span class="hljs-number">0</span>; <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) p += a[i][<span class="hljs-number">0</span>]; <span class="hljs-keyword">return</span> p;
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        <span class="hljs-type">int</span> m; cin &gt;&gt; n &gt;&gt; m;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">0</span>; j&lt;n; j++) a[i][j] = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;m; i++) { <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v; a[u][v] = <span class="hljs-number">1</span>; }
+        
+        <span class="hljs-type">int</span> p_init = <span class="hljs-built_in">getPop</span>();
+        <span class="hljs-type">int</span> v; cin &gt;&gt; v;
+        <span class="hljs-keyword">while</span>(v--) {
+            <span class="hljs-type">char</span> vraja[<span class="hljs-number">20</span>]; <span class="hljs-type">int</span> x; cin &gt;&gt; vraja &gt;&gt; x;
+            <span class="hljs-keyword">if</span>(<span class="hljs-built_in">strcmp</span>(vraja, <span class="hljs-string">"Inverseaza"</span>) == <span class="hljs-number">0</span>) { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++)  a[x][i] = <span class="hljs-number">1</span> - a[x][i]; a[x][x] = <span class="hljs-number">0</span>; }
+            <span class="hljs-keyword">if</span>(<span class="hljs-built_in">strcmp</span>(vraja, <span class="hljs-string">"Popular"</span>) == <span class="hljs-number">0</span>)    { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) a[i][x] = <span class="hljs-number">1</span>; a[x][x] = <span class="hljs-number">0</span>; }
+            <span class="hljs-keyword">if</span>(<span class="hljs-built_in">strcmp</span>(vraja, <span class="hljs-string">"Nepopular"</span>) == <span class="hljs-number">0</span>)  { <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) a[i][x] = <span class="hljs-number">0</span>; }
+        }
+        cout &lt;&lt; <span class="hljs-built_in">getPop</span>() - p_init &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><blockquote>
+<p>💡 <strong>Reține</strong>: popularitatea = sumă pe COLOANĂ (<code>a[i][0]</code> pentru nod 0 = câți votează pentru nod 0).</p>
+</blockquote>
+<hr>
+<h2>3. Facebook Likes (7.4)</h2>
+<p>Număr de like-uri descrescător în funcție de distanța în graf (BFS).</p>
+<blockquote>
+<p>💡 <strong>Idee</strong>: BFS-ul îți dă nivelul fiecărui nod. La nivelul <code>k</code>, primește <code>L / 2^(k-1)</code> like-uri. Trucul <code>1LL &lt;&lt; (k-1)</code> = <code>2^(k-1)</code> rapid și fără <code>pow</code>.</p>
+</blockquote>
+<h3>Varianta CU STL</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+vector&lt;<span class="hljs-type">int</span>&gt; adj[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> t; cin &gt;&gt; t;
+    <span class="hljs-keyword">while</span>(t--) {
+        <span class="hljs-type">int</span> n, m; <span class="hljs-type">long</span> <span class="hljs-type">long</span> L; cin &gt;&gt; n &gt;&gt; m &gt;&gt; L;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) adj[i].<span class="hljs-built_in">clear</span>();
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+            <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+            adj[u].<span class="hljs-built_in">push_back</span>(v); adj[v].<span class="hljs-built_in">push_back</span>(u);
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">d</span><span class="hljs-params">(n, <span class="hljs-number">-1</span>)</span></span>;
+            queue&lt;<span class="hljs-type">int</span>&gt; q; q.<span class="hljs-built_in">push</span>(i); d[i] = <span class="hljs-number">0</span>;
+            
+            <span class="hljs-type">long</span> <span class="hljs-type">long</span> likes = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">while</span>(!q.<span class="hljs-built_in">empty</span>()) {
+                <span class="hljs-type">int</span> u = q.<span class="hljs-built_in">front</span>(); q.<span class="hljs-built_in">pop</span>();
+                <span class="hljs-keyword">if</span>(d[u] &gt; <span class="hljs-number">0</span>) likes += (L / (<span class="hljs-number">1LL</span> &lt;&lt; (d[u] - <span class="hljs-number">1</span>)));
+                <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v : adj[u]) 
+                    <span class="hljs-keyword">if</span>(d[v] == <span class="hljs-number">-1</span>) { d[v] = d[u] + <span class="hljs-number">1</span>; q.<span class="hljs-built_in">push</span>(v); }
+            }
+            cout &lt;&lt; likes &lt;&lt; <span class="hljs-string">" "</span>;
+        }
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Manuală)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], d[<span class="hljs-number">505</span>], q[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> t; cin &gt;&gt; t;
+    <span class="hljs-keyword">while</span>(t--) {
+        <span class="hljs-type">int</span> n, m; <span class="hljs-type">long</span> <span class="hljs-type">long</span> L; cin &gt;&gt; n &gt;&gt; m &gt;&gt; L;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">0</span>; j&lt;n; j++) a[i][j] = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;m; i++) {
+            <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+            a[u][v] = <span class="hljs-number">1</span>; a[v][u] = <span class="hljs-number">1</span>;
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) d[j] = <span class="hljs-number">-1</span>;
+            <span class="hljs-type">int</span> st = <span class="hljs-number">0</span>, dr = <span class="hljs-number">0</span>;
+            q[dr++] = i; d[i] = <span class="hljs-number">0</span>;
+            
+            <span class="hljs-type">long</span> <span class="hljs-type">long</span> likes = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">while</span>(st &lt; dr) {
+                <span class="hljs-type">int</span> u = q[st++];
+                <span class="hljs-keyword">if</span>(d[u] &gt; <span class="hljs-number">0</span>) likes += (L / (<span class="hljs-number">1LL</span> &lt;&lt; (d[u] - <span class="hljs-number">1</span>)));
+                <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) {
+                    <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; d[v] == <span class="hljs-number">-1</span>) {
+                        d[v] = d[u] + <span class="hljs-number">1</span>; q[dr++] = v;
+                    }
+                }
+            }
+            cout &lt;&lt; likes &lt;&lt; <span class="hljs-string">" "</span>;
+        }
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>4. Grupuri de colindători / Componente conexe (7.5, 7.6)</h2>
+<p>Afișează mărimea grupurilor (componentelor conexe), sortată crescător.</p>
+<blockquote>
+<p>💡 <strong>Idee</strong>: ca la componente conexe, dar pe lângă numărul de componente ții și <code>sz</code> = câte noduri are fiecare. La final sortezi crescător.</p>
+</blockquote>
+<h3>📌 Versiunea standard (componente conexe + sortare)</h3>
+<p><strong>Varianta CU STL (<code>sort</code>)</strong></p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], n, sz;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; !vis[v]) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            string s; cin &gt;&gt; s; vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) a[i][j] = s[j] - <span class="hljs-string">'0'</span>;
+        }
+        
+        vector&lt;<span class="hljs-type">int</span>&gt; grupuri;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(!vis[i]) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri.<span class="hljs-built_in">push_back</span>(sz);
+            }
+        }
+        <span class="hljs-built_in">sort</span>(grupuri.<span class="hljs-built_in">begin</span>(), grupuri.<span class="hljs-built_in">end</span>());
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> x : grupuri) cout &lt;&lt; x &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p><strong>Varianta FĂRĂ STL (Bubble Sort manual, string înlocuit cu <code>char[]</code>)</strong></p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], grupuri[<span class="hljs-number">505</span>], n, sz, nr_grupuri;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n; nr_grupuri = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-type">char</span> s[<span class="hljs-number">505</span>]; cin &gt;&gt; s; vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) a[i][j] = s[j] - <span class="hljs-string">'0'</span>;
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(vis[i] == <span class="hljs-number">0</span>) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri[nr_grupuri++] = sz;
+            }
+        }
+        
+        <span class="hljs-comment">// Bubble Sort</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri - <span class="hljs-number">1</span>; i++)
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = i + <span class="hljs-number">1</span>; j &lt; nr_grupuri; j++)
+                <span class="hljs-keyword">if</span>(grupuri[i] &gt; grupuri[j]) {
+                    <span class="hljs-type">int</span> aux = grupuri[i]; 
+                    grupuri[i] = grupuri[j]; 
+                    grupuri[j] = aux;
+                }
+                
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri; i++) cout &lt;&lt; grupuri[i] &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>🔄 Variante de citire — important!</h3>
+<p>În PDF-ul laboratorului tău, exemplul arată șiruri lipite (<code>01000</code> fără spații) (cerintele 1a / 1b) . Dacă pe test apare cu spații (<code>0 1 0 0 0</code>), trebuie să schimbi citirea ( cerinta 2a / 2b). Mai jos ai amândouă cazurile.</p>
+<hr>
+<h4>Cazul 1: Șir lipit (ex: <code>0100</code> fără spații) e probabil, s-ar putea sa fi dat asa la testul trecut</h4>
+<p>Citim ca <code>string</code> sau <code>char[]</code> și transformăm caracterul în număr scăzând <code>'0'</code>.</p>
+<p><strong>1A. Varianta CU STL (Lipit)</strong></p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], n, sz;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; !vis[v]) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            string s; cin &gt;&gt; s; 
+            vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) a[i][j] = s[j] - <span class="hljs-string">'0'</span>;
+        }
+        
+        vector&lt;<span class="hljs-type">int</span>&gt; grupuri;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(!vis[i]) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri.<span class="hljs-built_in">push_back</span>(sz);
+            }
+        }
+        
+        <span class="hljs-built_in">sort</span>(grupuri.<span class="hljs-built_in">begin</span>(), grupuri.<span class="hljs-built_in">end</span>());
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> x : grupuri) cout &lt;&lt; x &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p><strong>1B. Varianta FĂRĂ STL (Lipit)</strong></p>
+<p>Folosim un array de caractere <code>char s[505]</code> și un Bubble Sort manual la final.</p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], grupuri[<span class="hljs-number">505</span>], n, sz, nr_grupuri;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n; nr_grupuri = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-type">char</span> s[<span class="hljs-number">505</span>]; cin &gt;&gt; s; 
+            vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) a[i][j] = s[j] - <span class="hljs-string">'0'</span>;
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(vis[i] == <span class="hljs-number">0</span>) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri[nr_grupuri++] = sz;
+            }
+        }
+        
+        <span class="hljs-comment">// Bubble Sort manual</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri - <span class="hljs-number">1</span>; i++)
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = i + <span class="hljs-number">1</span>; j &lt; nr_grupuri; j++)
+                <span class="hljs-keyword">if</span>(grupuri[i] &gt; grupuri[j]) {
+                    <span class="hljs-type">int</span> aux = grupuri[i]; grupuri[i] = grupuri[j]; grupuri[j] = aux;
+                }
+                
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri; i++) cout &lt;&lt; grupuri[i] &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h4>Cazul 2: Șir dezlipit (ex: <code>0 1 0 0</code> cu spații) - improbabil, nu il invata, nici 2a nici 2b</h4>
+<p>Dacă profesorul modifică fișierul de test ca să aibă spații, e mult mai ușor! Nu mai avem nevoie de <code>string</code> sau <code>char[]</code>. Citim pur și simplu un număr întreg direct în matrice: <code>cin &gt;&gt; a[i][j];</code>. Elementul <code>cin</code> va ignora automat spațiile și enter-urile.</p>
+<p><strong>2A. Varianta CU STL (Dezlipit)</strong></p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], n, sz;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; !vis[v]) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-comment">// Citim direct numere intregi</span>
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) cin &gt;&gt; a[i][j];
+        }
+        
+        vector&lt;<span class="hljs-type">int</span>&gt; grupuri;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(!vis[i]) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri.<span class="hljs-built_in">push_back</span>(sz);
+            }
+        }
+        
+        <span class="hljs-built_in">sort</span>(grupuri.<span class="hljs-built_in">begin</span>(), grupuri.<span class="hljs-built_in">end</span>());
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> x : grupuri) cout &lt;&lt; x &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><p><strong>2B. Varianta FĂRĂ STL (Dezlipit)</strong></p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> a[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], vis[<span class="hljs-number">505</span>], grupuri[<span class="hljs-number">505</span>], n, sz, nr_grupuri;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dfs</span><span class="hljs-params">(<span class="hljs-type">int</span> u)</span> </span>{
+    vis[u] = <span class="hljs-number">1</span>; sz++;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++)
+        <span class="hljs-keyword">if</span>(a[u][v] == <span class="hljs-number">1</span> &amp;&amp; vis[v] == <span class="hljs-number">0</span>) <span class="hljs-built_in">dfs</span>(v);
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> teste; cin &gt;&gt; teste;
+    <span class="hljs-keyword">while</span>(teste--) {
+        cin &gt;&gt; n; nr_grupuri = <span class="hljs-number">0</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            vis[i] = <span class="hljs-number">0</span>;
+            <span class="hljs-comment">// Citim direct numere intregi</span>
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) cin &gt;&gt; a[i][j];
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(vis[i] == <span class="hljs-number">0</span>) {
+                sz = <span class="hljs-number">0</span>; <span class="hljs-built_in">dfs</span>(i);
+                grupuri[nr_grupuri++] = sz;
+            }
+        }
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri - <span class="hljs-number">1</span>; i++)
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = i + <span class="hljs-number">1</span>; j &lt; nr_grupuri; j++)
+                <span class="hljs-keyword">if</span>(grupuri[i] &gt; grupuri[j]) {
+                    <span class="hljs-type">int</span> aux = grupuri[i]; grupuri[i] = grupuri[j]; grupuri[j] = aux;
+                }
+                
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; nr_grupuri; i++) cout &lt;&lt; grupuri[i] &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>5. Noduri izolate (7.7 #3)</h2>
+<blockquote>
+<p>💡 <strong>Idee</strong>: nod izolat = nod cu grad 0 (nicio muchie). Numeri muchiile incidente fiecărui nod și verifici câte au grad 0.</p>
+</blockquote>
+<h3>Varianta CU STL</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">grad</span><span class="hljs-params">(n, <span class="hljs-number">0</span>)</span></span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        grad[u]++; grad[v]++;
+    }
+    <span class="hljs-type">int</span> izolate = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) <span class="hljs-keyword">if</span>(grad[i] == <span class="hljs-number">0</span>) izolate++;
+    cout &lt;&lt; izolate &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> grad[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-comment">// resetam pentru siguranta</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) grad[i] = <span class="hljs-number">0</span>; 
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v; cin &gt;&gt; u &gt;&gt; v;
+        grad[u]++; grad[v]++;
+    }
+    
+    <span class="hljs-type">int</span> izolate = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) <span class="hljs-keyword">if</span>(grad[i] == <span class="hljs-number">0</span>) izolate++;
+    cout &lt;&lt; izolate &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>6. Cel mai popular (7.7 #4)</h2>
+<p>Cine e preferat de cei mai mulți. Folosim metoda citirii rând cu rând (care se desparte în tokens) pentru a afla popularitatea.</p>
+<blockquote>
+<p>💡 <strong>Idee</strong>: pentru fiecare apariție a unui index, incrementezi popularitatea. Găsești maximul, apoi afișezi toți cu acel maxim.</p>
+</blockquote>
+<h3>Varianta CU STL (<code>stringstream</code> și <code>vector</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;string&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;sstream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n; cin &gt;&gt; n;
+    <span class="hljs-function">vector&lt;<span class="hljs-type">int</span>&gt; <span class="hljs-title">grad</span><span class="hljs-params">(n, <span class="hljs-number">0</span>)</span></span>;
+    string line; <span class="hljs-built_in">getline</span>(cin, line);
+    
+    <span class="hljs-type">int</span> max_pop = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-built_in">getline</span>(cin, line);
+        <span class="hljs-function">stringstream <span class="hljs-title">ss</span><span class="hljs-params">(line)</span></span>;
+        <span class="hljs-type">int</span> v;
+        <span class="hljs-keyword">while</span>(ss &gt;&gt; v) {
+            grad[v]++;
+            <span class="hljs-keyword">if</span>(grad[v] &gt; max_pop) max_pop = grad[v];
+        }
+    }
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) 
+        <span class="hljs-keyword">if</span>(grad[i] == max_pop) cout &lt;&lt; i &lt;&lt; <span class="hljs-string">" "</span>;
+    cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Doar <code>char[]</code> manual, de evitat dacă e posibil)</h3>
+<blockquote>
+<p><strong>Notă:</strong> Parsing-ul liniilor întregi fără STL (fără <code>stringstream</code> / <code>std::string</code>) este lung și greu de reținut în C++ la nivel de fișier. Aceasta este singura problemă la care recomand cu tărie să reții formatul <code>stringstream</code>. Totuși, iată cum ar arăta folosind un array clasic și funcția de bază <code>cin</code>:</p>
+</blockquote>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> grad[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n; cin &gt;&gt; n;
+    <span class="hljs-type">int</span> max_pop = <span class="hljs-number">0</span>;
+    
+    <span class="hljs-comment">// In practica la teste (fara stringstream), datele se citesc adesea valoare cu valoare.</span>
+    <span class="hljs-comment">// Daca datele stau pe acelasi rand, un cin intr-un loop controlat e cel mai curat.</span>
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-comment">// Presupunand ca stim exact cate optiuni are fiecare (ceea ce problema ignora de obicei)</span>
+        <span class="hljs-comment">// C/C++ fara STL pe linii neregulate se face cu scanf sau getchar() loop.</span>
+        <span class="hljs-type">int</span> val;
+        <span class="hljs-keyword">while</span>(cin.<span class="hljs-built_in">peek</span>() != <span class="hljs-string">'\n'</span> &amp;&amp; cin &gt;&gt; val) {
+            grad[val]++;
+            <span class="hljs-keyword">if</span>(grad[val] &gt; max_pop) max_pop = grad[val];
+        }
+        cin.<span class="hljs-built_in">get</span>(); <span class="hljs-comment">// consuma \n</span>
+    }
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) 
+        <span class="hljs-keyword">if</span>(grad[i] == max_pop) cout &lt;&lt; i &lt;&lt; <span class="hljs-string">" "</span>;
+    cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h1>📕 LABORATORUL 8 — Drumuri de cost minim</h1>
+<p>Codul este optimizat pentru a fi scris rapid pe hârtie și reținut ușor (stil „Competitive Programming"). Pe hârtie, array-urile (variantele fără STL) sunt invincibile!</p>
+<hr>
+<h2>1. Parcurgerea Floyd-Warshall (Drumuri multi-punct)</h2>
+<p>Această problemă determină costul minim între oricare două noduri. Infinitul se reprezintă printr-o valoare mare (ex. <code>1e9</code>).</p>
+<blockquote>
+<p>💡 <strong>Truc de aur</strong>: ordinea for-urilor este <strong>K, I, J</strong>. Verificarea <code>d[i][k] != INF &amp;&amp; d[k][j] != INF</code> previne overflow-ul când aduni două INF-uri.</p>
+</blockquote>
+<h3>Varianta CU STL (Vectori bidimensionali)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">royFloydWarshall</span><span class="hljs-params">(vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt;&amp; d, <span class="hljs-type">int</span> n)</span> </span>{
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; n; k++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++)
+                <span class="hljs-keyword">if</span>(d[i][k] != INF &amp;&amp; d[k][j] != INF)
+                    <span class="hljs-keyword">if</span>(d[i][k] + d[k][j] &lt; d[i][j])
+                        d[i][j] = d[i][k] + d[k][j];
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m; cin &gt;&gt; n &gt;&gt; m;
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; <span class="hljs-built_in">d</span>(n, <span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(n, INF));
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) d[i][i] = <span class="hljs-number">0</span>;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v, c; cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
+        d[u][v] = c; 
+        <span class="hljs-comment">// d[v][u] = c; // Daca e neorientat</span>
+    }
+    
+    <span class="hljs-built_in">royFloydWarshall</span>(d, n);
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) {
+            <span class="hljs-keyword">if</span>(d[i][j] == INF) cout &lt;&lt; <span class="hljs-string">"INF "</span>;
+            <span class="hljs-keyword">else</span> cout &lt;&lt; d[i][j] &lt;&lt; <span class="hljs-string">" "</span>;
+        }
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Matrice globală — preferata la test)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+<span class="hljs-type">int</span> d[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], n;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">royFloydWarshall</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; n; k++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+            <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++)
+                <span class="hljs-keyword">if</span>(d[i][k] != INF &amp;&amp; d[k][j] != INF)
+                    <span class="hljs-keyword">if</span>(d[i][k] + d[k][j] &lt; d[i][j])
+                        d[i][j] = d[i][k] + d[k][j];
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m; cin &gt;&gt; n &gt;&gt; m;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++)
+            d[i][j] = (i == j) ? <span class="hljs-number">0</span> : INF;
+            
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v, c; cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
+        d[u][v] = c;
+    }
+    
+    <span class="hljs-built_in">royFloydWarshall</span>();
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) {
+            <span class="hljs-keyword">if</span>(d[i][j] == INF) cout &lt;&lt; <span class="hljs-string">"INF "</span>;
+            <span class="hljs-keyword">else</span> cout &lt;&lt; d[i][j] &lt;&lt; <span class="hljs-string">" "</span>;
+        }
+        cout &lt;&lt; <span class="hljs-string">"\n"</span>;
+    }
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>2. Algoritmul lui Dijkstra (Drumuri punct-multipunct)</h2>
+<p>Găsește drumul de cost minim de la un nod sursă către toate celelalte.</p>
+<blockquote>
+<p>💡 <strong>Reține</strong>: Dijkstra funcționează <strong>doar pe costuri ≥ 0</strong>. Pași: găsești nodul nevizitat cu dist minim → îl marchezi vizitat → relaxezi vecinii (<code>dist[v] = min(dist[v], dist[u] + cost[u][v])</code>).</p>
+</blockquote>
+<h3>Varianta CU STL (<code>priority_queue</code> — cea mai eficientă: O(M log N))</h3>
+<p>Aceasta este metoda standard modernă, obligatoriu de știut pentru performanță.</p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt; adj[<span class="hljs-number">1005</span>];
+<span class="hljs-type">int</span> dist[<span class="hljs-number">1005</span>], tata[<span class="hljs-number">1005</span>];
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dijkstra</span><span class="hljs-params">(<span class="hljs-type">int</span> start, <span class="hljs-type">int</span> n)</span> </span>{
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) dist[i] = INF, tata[i] = <span class="hljs-number">-1</span>;
+    priority_queue&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;, vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;, greater&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;&gt; pq;
+    
+    dist[start] = <span class="hljs-number">0</span>;
+    pq.<span class="hljs-built_in">push</span>({<span class="hljs-number">0</span>, start});
+    
+    <span class="hljs-keyword">while</span>(!pq.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-type">int</span> c = pq.<span class="hljs-built_in">top</span>().first, u = pq.<span class="hljs-built_in">top</span>().second; 
+        pq.<span class="hljs-built_in">pop</span>();
+        
+        <span class="hljs-keyword">if</span>(c &gt; dist[u]) <span class="hljs-keyword">continue</span>;
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-keyword">auto</span> edge : adj[u]) {
+            <span class="hljs-type">int</span> v = edge.first, cost = edge.second;
+            <span class="hljs-keyword">if</span>(dist[u] + cost &lt; dist[v]) {
+                dist[v] = dist[u] + cost;
+                tata[v] = u;
+                pq.<span class="hljs-built_in">push</span>({dist[v], v});
+            }
+        }
+    }
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n, m, start; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v, c; cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
+        adj[u].<span class="hljs-built_in">push_back</span>({v, c});
+    }
+    cin &gt;&gt; start;
+    
+    <span class="hljs-built_in">dijkstra</span>(start, n);
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) cout &lt;&lt; (dist[i] == INF ? <span class="hljs-number">-1</span> : dist[i]) &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Dijkstra cu matrice și O(N²) — ca în PDF-ul tău)</h3>
+<p>Aceasta este varianta care se cere des pe hârtie, bazată pe găsirea manuală a minimului.</p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+<span class="hljs-type">int</span> cost[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], d[<span class="hljs-number">505</span>], viz[<span class="hljs-number">505</span>], tata[<span class="hljs-number">505</span>], n;
+
+<span class="hljs-function"><span class="hljs-type">void</span> <span class="hljs-title">dijkstra</span><span class="hljs-params">(<span class="hljs-type">int</span> start)</span> </span>{
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        d[i] = INF; viz[i] = <span class="hljs-number">0</span>; tata[i] = <span class="hljs-number">-1</span>;
+    }
+    d[start] = <span class="hljs-number">0</span>;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; n; k++) {
+        <span class="hljs-type">int</span> u = <span class="hljs-number">-1</span>, min_cost = INF;
+        <span class="hljs-comment">// Cautam nodul nevizitat cu distanta minima</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+            <span class="hljs-keyword">if</span>(!viz[i] &amp;&amp; d[i] &lt; min_cost) {
+                min_cost = d[i]; u = i;
+            }
+        }
+        
+        <span class="hljs-keyword">if</span>(u == <span class="hljs-number">-1</span>) <span class="hljs-keyword">break</span>; <span class="hljs-comment">// Nu mai avem la cine ajunge</span>
+        viz[u] = <span class="hljs-number">1</span>;
+        
+        <span class="hljs-comment">// Actualizam vecinii</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) {
+            <span class="hljs-keyword">if</span>(cost[u][v] != INF &amp;&amp; !viz[v]) {
+                <span class="hljs-keyword">if</span>(d[u] + cost[u][v] &lt; d[v]) {
+                    d[v] = d[u] + cost[u][v];
+                    tata[v] = u;
+                }
+            }
+        }
+    }
+}
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m, start; cin &gt;&gt; n &gt;&gt; m;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i=<span class="hljs-number">0</span>; i&lt;n; i++) <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j=<span class="hljs-number">0</span>; j&lt;n; j++) cost[i][j] = INF;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++) {
+        <span class="hljs-type">int</span> u, v, c; cin &gt;&gt; u &gt;&gt; v &gt;&gt; c;
+        cost[u][v] = c;
+    }
+    cin &gt;&gt; start;
+    
+    <span class="hljs-built_in">dijkstra</span>(start);
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) cout &lt;&lt; (d[i] == INF ? <span class="hljs-number">-1</span> : d[i]) &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>3. Localități / Problema Camionului (8.4 #2)</h2>
+<p>Găsește drumul și verifică dacă distanța minimă este <code>&lt;= Dmax</code>.</p>
+<blockquote>
+<p>💡 <strong>Idee</strong>: Dijkstra clasic + reconstrucție drum cu vectorul <code>tata</code> (pe care îl tot popezi mergând înapoi de la destinație). Verifici dacă distanța totală încape în Dmax.</p>
+</blockquote>
+<h3>Varianta CU STL (Priority Queue)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;algorithm&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+<span class="hljs-type">int</span> cost[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], d[<span class="hljs-number">505</span>], tata[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n; cin &gt;&gt; n;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) cin &gt;&gt; cost[i][j];
+        
+    <span class="hljs-type">int</span> start, dest, dmax; cin &gt;&gt; start &gt;&gt; dest &gt;&gt; dmax;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) d[i] = INF, tata[i] = <span class="hljs-number">-1</span>;
+    priority_queue&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;, vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;, greater&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;&gt; pq;
+    d[start] = <span class="hljs-number">0</span>; pq.<span class="hljs-built_in">push</span>({<span class="hljs-number">0</span>, start});
+    
+    <span class="hljs-keyword">while</span>(!pq.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-type">int</span> c = pq.<span class="hljs-built_in">top</span>().first, u = pq.<span class="hljs-built_in">top</span>().second; pq.<span class="hljs-built_in">pop</span>();
+        <span class="hljs-keyword">if</span>(c &gt; d[u]) <span class="hljs-keyword">continue</span>;
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) {
+            <span class="hljs-keyword">if</span>(cost[u][v] &gt; <span class="hljs-number">0</span> &amp;&amp; d[u] + cost[u][v] &lt; d[v]) {
+                d[v] = d[u] + cost[u][v];
+                tata[v] = u;
+                pq.<span class="hljs-built_in">push</span>({d[v], v});
+            }
+        }
+    }
+    
+    <span class="hljs-keyword">if</span>(d[dest] &lt;= dmax) {
+        vector&lt;<span class="hljs-type">int</span>&gt; drum;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> x = dest; x != <span class="hljs-number">-1</span>; x = tata[x]) drum.<span class="hljs-built_in">push_back</span>(x);
+        <span class="hljs-built_in">reverse</span>(drum.<span class="hljs-built_in">begin</span>(), drum.<span class="hljs-built_in">end</span>());
+        cout &lt;&lt; <span class="hljs-string">"Drum "</span>;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> nod : drum) cout &lt;&lt; nod &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">": "</span> &lt;&lt; d[dest] &lt;&lt; <span class="hljs-string">"\n"</span>;
+    } <span class="hljs-keyword">else</span> cout &lt;&lt; <span class="hljs-string">"Nu exista solutie\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Dijkstra O(N²) manual și vector pentru drum)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">const</span> <span class="hljs-type">int</span> INF = <span class="hljs-number">1e9</span>;
+<span class="hljs-type">int</span> cost[<span class="hljs-number">505</span>][<span class="hljs-number">505</span>], d[<span class="hljs-number">505</span>], viz[<span class="hljs-number">505</span>], tata[<span class="hljs-number">505</span>], drum[<span class="hljs-number">505</span>];
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> n; cin &gt;&gt; n;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) cin &gt;&gt; cost[i][j];
+        
+    <span class="hljs-type">int</span> start, dest, dmax; cin &gt;&gt; start &gt;&gt; dest &gt;&gt; dmax;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) {
+        d[i] = INF; viz[i] = <span class="hljs-number">0</span>; tata[i] = <span class="hljs-number">-1</span>;
+    }
+    d[start] = <span class="hljs-number">0</span>;
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; n; k++) {
+        <span class="hljs-type">int</span> u = <span class="hljs-number">-1</span>, min_cost = INF;
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; n; i++) 
+            <span class="hljs-keyword">if</span>(!viz[i] &amp;&amp; d[i] &lt; min_cost) { min_cost = d[i]; u = i; }
+            
+        <span class="hljs-keyword">if</span>(u == <span class="hljs-number">-1</span>) <span class="hljs-keyword">break</span>;
+        viz[u] = <span class="hljs-number">1</span>;
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> v = <span class="hljs-number">0</span>; v &lt; n; v++) {
+            <span class="hljs-keyword">if</span>(cost[u][v] &gt; <span class="hljs-number">0</span> &amp;&amp; !viz[v] &amp;&amp; d[u] + cost[u][v] &lt; d[v]) {
+                d[v] = d[u] + cost[u][v];
+                tata[v] = u;
+            }
+        }
+    }
+    
+    <span class="hljs-keyword">if</span>(d[dest] &lt;= dmax) {
+        <span class="hljs-type">int</span> lg = <span class="hljs-number">0</span>, curr = dest;
+        <span class="hljs-keyword">while</span>(curr != <span class="hljs-number">-1</span>) {
+            drum[lg++] = curr;
+            curr = tata[curr];
+        }
+        cout &lt;&lt; <span class="hljs-string">"Drum "</span>;
+        <span class="hljs-comment">// Afisam invers pentru ca am construit de la destinatie spre sursa</span>
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = lg - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) cout &lt;&lt; drum[i] &lt;&lt; <span class="hljs-string">" "</span>;
+        cout &lt;&lt; <span class="hljs-string">": "</span> &lt;&lt; d[dest] &lt;&lt; <span class="hljs-string">"\n"</span>;
+    } <span class="hljs-keyword">else</span> cout &lt;&lt; <span class="hljs-string">"Nu exista solutie\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<h2>4. Drum minim în Labirint (8.4 #3)</h2>
+<p>Costul mutării este 1, deci folosim mereu parcurgere în lățime (BFS).</p>
+<blockquote>
+<p>💡 <strong>Truc</strong>: vectorii <code>dx[]={-1,1,0,0}</code> și <code>dy[]={0,0,-1,1}</code> îți dau cele 4 direcții (sus, jos, stânga, dreapta). Matricea <code>dist</code> ține și „distanța" și „vizitat" (≠ -1 = vizitat).</p>
+</blockquote>
+<h3>Varianta CU STL (<code>queue</code> și <code>pair</code>)</h3>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;vector&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;queue&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> dx[] = {<span class="hljs-number">-1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>}, dy[] = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">1</span>};
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m, n; cin &gt;&gt; m &gt;&gt; n;
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; <span class="hljs-built_in">grid</span>(m, <span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(n));
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) cin &gt;&gt; grid[i][j];
+        
+    <span class="hljs-type">int</span> sx, sy, ex, ey; cin &gt;&gt; sx &gt;&gt; sy &gt;&gt; ex &gt;&gt; ey;
+    
+    vector&lt;vector&lt;<span class="hljs-type">int</span>&gt;&gt; <span class="hljs-built_in">dist</span>(m, <span class="hljs-built_in">vector</span>&lt;<span class="hljs-type">int</span>&gt;(n, <span class="hljs-number">-1</span>));
+    vector&lt;vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;&gt; <span class="hljs-built_in">tata</span>(m, vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt;(n, {<span class="hljs-number">-1</span>,<span class="hljs-number">-1</span>}));
+    queue&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt; q;
+    
+    q.<span class="hljs-built_in">push</span>({sx, sy}); dist[sx][sy] = <span class="hljs-number">1</span>; 
+    
+    <span class="hljs-keyword">while</span>(!q.<span class="hljs-built_in">empty</span>()) {
+        <span class="hljs-keyword">auto</span> [x, y] = q.<span class="hljs-built_in">front</span>(); q.<span class="hljs-built_in">pop</span>();
+        <span class="hljs-keyword">if</span>(x == ex &amp;&amp; y == ey) <span class="hljs-keyword">break</span>;
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; <span class="hljs-number">4</span>; k++) {
+            <span class="hljs-type">int</span> nx = x + dx[k], ny = y + dy[k];
+            <span class="hljs-keyword">if</span>(nx &gt;= <span class="hljs-number">0</span> &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= <span class="hljs-number">0</span> &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == <span class="hljs-number">0</span> &amp;&amp; dist[nx][ny] == <span class="hljs-number">-1</span>) {
+                dist[nx][ny] = dist[x][y] + <span class="hljs-number">1</span>;
+                tata[nx][ny] = {x, y};
+                q.<span class="hljs-built_in">push</span>({nx, ny});
+            }
+        }
+    }
+    
+    cout &lt;&lt; dist[ex][ey] &lt;&lt; <span class="hljs-string">"\n"</span>;
+    vector&lt;pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt;&gt; drum;
+    pair&lt;<span class="hljs-type">int</span>,<span class="hljs-type">int</span>&gt; curr = {ex, ey};
+    <span class="hljs-keyword">while</span>(curr.first != <span class="hljs-number">-1</span>) { 
+        drum.<span class="hljs-built_in">push_back</span>(curr); 
+        curr = tata[curr.first][curr.second]; 
+    }
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = drum.<span class="hljs-built_in">size</span>()<span class="hljs-number">-1</span>; i &gt;= <span class="hljs-number">0</span>; i--) 
+        cout &lt;&lt; drum[i].first &lt;&lt; <span class="hljs-string">" "</span> &lt;&lt; drum[i].second &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><h3>Varianta FĂRĂ STL (Coadă simulată și struct pentru păstrare coordonate)</h3>
+<p>Dacă nu știi structurile <code>pair</code>, poți crea una mică sau folosi două cozi paralele (una pt X, una pt Y).</p>
+<pre><code class="hljs cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;iostream&gt;</span></span>
+<span class="hljs-keyword">using</span> <span class="hljs-keyword">namespace</span> std;
+
+<span class="hljs-type">int</span> grid[<span class="hljs-number">105</span>][<span class="hljs-number">105</span>], d[<span class="hljs-number">105</span>][<span class="hljs-number">105</span>], tx[<span class="hljs-number">105</span>][<span class="hljs-number">105</span>], ty[<span class="hljs-number">105</span>][<span class="hljs-number">105</span>];
+<span class="hljs-type">int</span> qx[<span class="hljs-number">10005</span>], qy[<span class="hljs-number">10005</span>]; <span class="hljs-comment">// Doua array-uri in loc de queue&lt;pair&gt;</span>
+<span class="hljs-type">int</span> dx[] = {<span class="hljs-number">-1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>}, dy[] = {<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">-1</span>, <span class="hljs-number">1</span>};
+
+<span class="hljs-type">int</span> drumX[<span class="hljs-number">10005</span>], drumY[<span class="hljs-number">10005</span>]; <span class="hljs-comment">// Pentru reconstructia drumului</span>
+
+<span class="hljs-function"><span class="hljs-type">int</span> <span class="hljs-title">main</span><span class="hljs-params">()</span> </span>{
+    <span class="hljs-type">int</span> m, n; cin &gt;&gt; m &gt;&gt; n;
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = <span class="hljs-number">0</span>; i &lt; m; i++)
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> j = <span class="hljs-number">0</span>; j &lt; n; j++) {
+            cin &gt;&gt; grid[i][j];
+            d[i][j] = <span class="hljs-number">-1</span>;
+            tx[i][j] = ty[i][j] = <span class="hljs-number">-1</span>;
+        }
+        
+    <span class="hljs-type">int</span> sx, sy, ex, ey; cin &gt;&gt; sx &gt;&gt; sy &gt;&gt; ex &gt;&gt; ey;
+    
+    <span class="hljs-type">int</span> st = <span class="hljs-number">0</span>, dr = <span class="hljs-number">0</span>;
+    qx[dr] = sx; qy[dr++] = sy;
+    d[sx][sy] = <span class="hljs-number">1</span>;
+    
+    <span class="hljs-keyword">while</span>(st &lt; dr) {
+        <span class="hljs-type">int</span> x = qx[st], y = qy[st++];
+        <span class="hljs-keyword">if</span>(x == ex &amp;&amp; y == ey) <span class="hljs-keyword">break</span>;
+        
+        <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> k = <span class="hljs-number">0</span>; k &lt; <span class="hljs-number">4</span>; k++) {
+            <span class="hljs-type">int</span> nx = x + dx[k], ny = y + dy[k];
+            <span class="hljs-keyword">if</span>(nx &gt;= <span class="hljs-number">0</span> &amp;&amp; nx &lt; m &amp;&amp; ny &gt;= <span class="hljs-number">0</span> &amp;&amp; ny &lt; n &amp;&amp; grid[nx][ny] == <span class="hljs-number">0</span> &amp;&amp; d[nx][ny] == <span class="hljs-number">-1</span>) {
+                d[nx][ny] = d[x][y] + <span class="hljs-number">1</span>;
+                tx[nx][ny] = x; ty[nx][ny] = y;
+                qx[dr] = nx; qy[dr++] = ny;
+            }
+        }
+    }
+    
+    cout &lt;&lt; d[ex][ey] &lt;&lt; <span class="hljs-string">"\n"</span>;
+    
+    <span class="hljs-type">int</span> cx = ex, cy = ey, lg = <span class="hljs-number">0</span>;
+    <span class="hljs-keyword">while</span>(cx != <span class="hljs-number">-1</span>) {
+        drumX[lg] = cx; drumY[lg++] = cy;
+        <span class="hljs-type">int</span> nextX = tx[cx][cy], nextY = ty[cx][cy];
+        cx = nextX; cy = nextY;
+    }
+    
+    <span class="hljs-keyword">for</span>(<span class="hljs-type">int</span> i = lg - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--)
+        cout &lt;&lt; drumX[i] &lt;&lt; <span class="hljs-string">" "</span> &lt;&lt; drumY[i] &lt;&lt; <span class="hljs-string">"\n"</span>;
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;
+}</code></pre><hr>
+<p>Ai acum absolut toate armele: logica clară, cu sau fără funcții moderne. Pe hârtie, array-urile (variantele fără STL) sunt invincibile! Succes!</p>
+
+  </article>
+  <script>
+      window.addEventListener('load', function () {
+          if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+              window.MathJax.typesetPromise().catch(function (err) {
+                  console.warn('MathJax typeset failed:', err);
+              });
+          }
+          if (window.mermaid) {
+              try {
+                  window.mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+              } catch (e) {
+                  console.warn('Mermaid initialization failed:', e);
+              }
+          }
+      });
+  </script>
+</body>
+</html>
